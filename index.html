@@ -57,6 +57,14 @@ body.clean #top,body.clean #side{display:none}body.clean #unhide{display:block}
 .pts{font-size:clamp(48px,12vh,120px);font-weight:800;line-height:1;margin-top:2vh}.tp .pl{color:var(--mu);font-size:clamp(13px,2vh,18px)}
 .strip{display:flex;flex-wrap:wrap;justify-content:center;gap:1vh 1vw;max-height:20vh;overflow:hidden}
 .chip{background:var(--card);border-radius:10px;padding:6px 14px 6px 6px;display:flex;gap:10px;align-items:center;font-size:14px}
+.pc{position:relative}.cp1{position:absolute;top:12px;right:12px;padding:4px 10px;font-size:13px}
+.cols section>h2 button{margin-left:auto;font-size:14px;padding:6px 12px}
+.top2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}.top2 label{color:var(--mu);font-size:14px;display:flex;align-items:center;gap:8px}.top2 select{width:auto}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.top2 .tabs{margin:0}
+.pr{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:8px;padding:8px 12px;margin-bottom:6px;cursor:pointer}.pr input{width:auto}.pr .x{margin-left:auto;color:var(--mu);font-size:13px}
+.dp{background:var(--card2);border-radius:8px;padding:8px 12px;margin-bottom:6px}
+.sorteio{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.sorteio label{flex:1;min-width:140px;color:var(--mu);font-size:14px}.sorteio label>*{margin-top:4px;color:#fff}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#111;font-weight:700;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}#toast.on{opacity:1}
 @media(max-width:760px){#wrap{flex-direction:column}#side{width:auto;flex-direction:row;padding:6px}#main{padding:14px}.cols{grid-template-columns:1fr}.gc{flex-direction:column}.teams{gap:8px}.tb{font-size:14px}}
 </style></head><body>
 <header id="top"><svg width="26" height="26" viewBox="0 0 26 26"><rect x="4" y="4" width="18" height="18" rx="3" transform="rotate(20 13 13)" fill="#fff"/><rect x="10" y="10" width="6" height="6" transform="rotate(20 13 13)" fill="#191a1c"/></svg><b>Gincanablox</b><button class="b2" data-a="exp">Exportar</button><button class="b2" data-a="imp">Importar</button><input type="file" id="impf" accept=".json,application/json" hidden><button class="b2" data-a="hide">Esconder menus</button></header>
@@ -66,7 +74,7 @@ body.clean #top,body.clean #side{display:none}body.clean #unhide{display:block}
 /* ===== DADOS ===== */
 const TEAMS={disco:{n:"Disco",c:"#ee4b45",e:"💿"},lango:{n:"Lango",c:"#2fcf6b",e:"🦎"}};
 const SCORING=[5,4,3]; // pontos do 1º, 2º e 3º lugar — mude aqui
-let S={players:[],games:[],up:[]};
+let S={players:[],games:[],up:[],etapas:[]};
 try{S=Object.assign(S,JSON.parse(localStorage.gincanablox||"{}"))}catch(e){}
 const save=()=>{try{localStorage.gincanablox=JSON.stringify(S)}catch(e){alert("Não foi possível salvar: o armazenamento do navegador está cheio.")}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -143,8 +151,40 @@ const rk=()=>{const q=fQ.toLowerCase(),r=Score.players(fG).filter(e=>(!fT||e.p.t
  return r.length?`<table class="tb"><tr><th>#</th><th>Jogador</th><th>Time</th><th class="n">1º</th><th class="n">2º</th><th class="n">3º</th><th class="n">Pontos</th></tr>${r.map((e,i)=>`<tr><td>${i+1}</td><td><b>${esc(nm(e.p))}</b> <small>${esc(sub(e.p))}</small></td><td>${badge(e.p.team)}</td><td class="n">${e.c[0]}</td><td class="n">${e.c[1]}</td><td class="n">${e.c[2]}</td><td class="n"><b>${e.pts}</b></td></tr>`).join("")}</table>`:EM};
 const rank=()=>`<div class="ph"><h1>Ranking de jogadores</h1></div><div class="fl"><input id="q" placeholder="Buscar por nome..." value="${esc(fQ)}"><select id="ft"><option value="">Todos os times</option>${teamOpts(fT)}</select><select id="fg"><option value="">Todos os jogos</option>${S.games.map(g=>`<option value="${g.id}" ${fG===g.id?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div><div id="rk">${rk()}</div>`;
 
-const pcard=p=>`<div class="card pc">${ident("Discord",p.dn,p.du)}${ident("Roblox",p.rn,p.ru)}<div class="ac"><button class="b2" data-a="ep" data-id="${p.id}">Editar</button><button class="b2" data-a="tp" data-id="${p.id}">Trocar de time</button><button class="b3" data-a="dp" data-id="${p.id}">Remover</button></div></div>`;
-const parts=()=>`<div class="ph"><h1>Participantes</h1><button class="b1" data-a="np">+ Participante</button></div><div class="cols">${Object.keys(TEAMS).map(k=>{const l=S.players.filter(p=>p.team===k);return `<section style="--c:${TEAMS[k].c}"><h2>${sym(k,28)} ${TEAMS[k].n} <small>(${l.length})</small></h2>${l.map(p=>pcard(p).replace('class="card pc"','class="card pc" style="--c:'+TEAMS[k].c+'"')).join("")||'<p class="em">Sem participantes.</p>'}</section>`}).join("")}</div>`;
+const pcard=p=>`<div class="card pc"><button class="b2 cp1" data-a="c1" data-id="${p.id}" title="Copiar o nome escolhido">Copiar</button>${ident("Discord",p.dn,p.du)}${ident("Roblox",p.rn,p.ru)}<div class="ac"><button class="b2" data-a="ep" data-id="${p.id}">Editar</button><button class="b2" data-a="tp" data-id="${p.id}">Trocar de time</button><button class="b3" data-a="dp" data-id="${p.id}">Remover</button></div></div>`;
+const lista=()=>`<div class="cols">${Object.keys(TEAMS).map(k=>{const l=S.players.filter(p=>p.team===k);return `<section style="--c:${TEAMS[k].c}"><h2>${sym(k,28)} ${TEAMS[k].n} <small>(${l.length})</small><button class="b2" data-a="ct" data-id="${k}">Copiar nomes</button></h2>${l.map(p=>pcard(p).replace('class="card pc"','class="card pc" style="--c:'+TEAMS[k].c+'"')).join("")||'<p class="em">Sem participantes.</p>'}</section>`}).join("")}</div>`;
+
+/* copiar nomes, presença por etapa e sorteio */
+let pSub="lista",pEt=1,cpT="ru",nPer=3;
+const CPOPT=[["dn","Discord — apelido"],["du","Discord — @username"],["rn","Roblox — display name"],["ru","Roblox — username"]];
+const nick=(p,k)=>{const v=(p[k]||"").trim().replace(/^@/,"");return v?(k==="du"?"@"+v:v):""};
+const plural=(n,a,b)=>n+" "+(n===1?a:b);
+function toast(m){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";document.body.append(t)}t.textContent=m;t.className="on";clearTimeout(t._t);t._t=setTimeout(()=>t.className="",2400)}
+function copy(txt,msg){const ok=()=>toast(msg),old=()=>{const t=document.createElement("textarea");t.value=txt;t.style.cssText="position:fixed;opacity:0";document.body.append(t);t.select();let r=false;try{r=document.execCommand("copy")}catch(e){}t.remove();r?ok():toast("Não foi possível copiar")};
+ Promise.resolve().then(()=>navigator.clipboard.writeText(txt)).then(ok,old)}
+function copyTeam(k){const l=S.players.filter(p=>p.team===k),v=l.map(p=>nick(p,cpT)).filter(Boolean);
+ if(!v.length)return toast("Ninguém do Time "+TEAMS[k].n+" tem esse campo preenchido");
+ copy(v.join("\n"),plural(v.length,"nome copiado","nomes copiados")+(l.length>v.length?" ("+(l.length-v.length)+" sem esse campo)":""))}
+function copyOne(id){const p=pl(id),v=p&&nick(p,cpT);v?copy(v,"Copiado: "+v):toast("Esse participante não tem esse campo preenchido")}
+const E=n=>S.etapas.find(e=>e.id===String(n))||{id:String(n),present:[],draws:[]};
+const Et=n=>{let e=S.etapas.find(x=>x.id===String(n));if(!e){e={id:String(n),present:[],draws:[]};S.etapas.push(e)}return e};
+const plays=e=>{const m={};e.draws.forEach(d=>[...d.disco,...d.lango].forEach(id=>m[id]=(m[id]||0)+1));return m};
+function togglePres(id,on){const e=Et(pEt);e.present=e.present.filter(x=>x!==id);if(on)e.present.push(id);save();render()}
+function sortear(){
+ const e0=E(pEt),n0=Math.max(1,parseInt($("#nPer").value)||3),pm=plays(e0),pool=k=>S.players.filter(p=>p.team===k&&e0.present.includes(p.id));
+ const a=pool("disco"),b=pool("lango"),n=Math.min(n0,a.length,b.length);
+ if(!n){alert("Marque pelo menos 1 presente em cada time para sortear.");return}
+ // quem jogou menos vezes nesta etapa tem prioridade; empate é sorteado
+ const pick=l=>l.map(p=>({p,r:Math.random()})).sort((x,y)=>(pm[x.p.id]||0)-(pm[y.p.id]||0)||x.r-y.r).slice(0,n).map(x=>x.p.id);
+ const e=Et(pEt),name=$("#gNome").value.trim()||"Jogo "+(e.draws.length+1);
+ nPer=n0;e.draws.push({id:uid(),name,disco:pick(a),lango:pick(b)});save();render();
+ if(n<n0)toast("Sorteio "+n+" x "+n+": o menor time tem só "+n+" presente"+(n>1?"s":""))}
+const drawCard=d=>`<div class="card"><div class="ph"><h2>${esc(d.name)}</h2><div class="ac" style="margin:0"><button class="b2" data-a="cd" data-id="${d.id}" data-k="disco">Copiar ${TEAMS.disco.n}</button><button class="b2" data-a="cd" data-id="${d.id}" data-k="lango">Copiar ${TEAMS.lango.n}</button><button class="b3" data-a="xd" data-id="${d.id}">Excluir</button></div></div><div class="cols">${["disco","lango"].map(k=>`<section style="--c:${TEAMS[k].c}"><h2>${sym(k,24)} ${TEAMS[k].n}</h2>${d[k].map(pl).filter(Boolean).map(p=>`<div class="dp">${esc(nm(p))} <small>${esc(sub(p))}</small></div>`).join("")||'<p class="em">—</p>'}</section>`).join("")}</div></div>`;
+const dia=()=>{const e=E(pEt),pm=plays(e),cnt={};Object.keys(TEAMS).forEach(k=>cnt[k]=S.players.filter(p=>p.team===k&&e.present.includes(p.id)).length);
+ return `<div class="tabs">${[1,2,3,4].map(n=>`<button class="${pEt===n?"b1":"b2"}" data-a="et" data-id="${n}">Etapa ${n}</button>`).join("")}</div><h3>Quem está presente na etapa ${pEt}</h3>
+<div class="cols">${Object.keys(TEAMS).map(k=>{const l=S.players.filter(p=>p.team===k),all=l.length&&l.every(p=>e.present.includes(p.id));return `<section style="--c:${TEAMS[k].c}"><h2>${sym(k,28)} ${TEAMS[k].n} <small>(${cnt[k]}/${l.length} presentes)</small>${l.length?`<button class="b2" data-a="pall" data-id="${k}">${all?"Desmarcar todos":"Marcar todos"}</button>`:""}</h2>${l.map(p=>`<label class="pr"><input type="checkbox" data-pr="${p.id}" ${e.present.includes(p.id)?"checked":""}><b>${esc(nm(p))}</b> <small>${esc(sub(p))}</small>${pm[p.id]?`<span class="x">jogou ${pm[p.id]}x</span>`:""}</label>`).join("")||'<p class="em">Sem participantes.</p>'}</section>`}).join("")}</div>
+<h3>Sorteio de quem joga</h3><div class="card"><div class="sorteio"><label>Jogadores por time<input type="number" id="nPer" min="1" value="${nPer}"></label><label>Jogo (opcional)<input id="gNome" list="gl" placeholder="Jogo ${e.draws.length+1}" autocomplete="off"></label><datalist id="gl">${[...S.games,...S.up].map(g=>`<option value="${esc(g.name)}">`).join("")}</datalist><button class="b1" data-a="draw">Sortear</button></div><p class="em">Presentes: Disco ${cnt.disco} · Lango ${cnt.lango}. Quem jogou menos vezes nesta etapa tem prioridade; empates são sorteados. Se um time tiver menos presentes que o pedido, os dois lados jogam com o mesmo número.</p></div>${e.draws.slice().reverse().map(drawCard).join("")}`};
+const parts=()=>`<div class="ph"><h1>Participantes</h1><button class="b1" data-a="np">+ Participante</button></div><div class="top2"><div class="tabs"><button class="${pSub==="lista"?"b1":"b2"}" data-a="sub" data-id="lista">Lista</button><button class="${pSub==="dia"?"b1":"b2"}" data-a="sub" data-id="dia">Presença e sorteio</button></div><label>Copiar:<select id="cpt">${CPOPT.map(([k,l])=>`<option value="${k}" ${cpT===k?"selected":""}>${l}</option>`).join("")}</select></label></div>${pSub==="dia"?dia():lista()}`;
 
 const games=()=>`<div class="ph"><h1>Jogos e rodadas</h1><button class="b1" data-a="ng">+ Jogo</button></div>${S.games.map(g=>`<div class="card gc">${ic(g,72)}<div class="gb"><h2>${esc(g.name)}</h2><p>${esc(g.desc)}</p><div class="rl">${g.rounds.map((r,i)=>`<div class="rd"><b>Rodada ${i+1}</b>${r.places.map((id,j)=>{const p=pl(id);return p?`<span>${j+1}º ${esc(nm(p))} ${badge(p.team)}</span>`:""}).join("")}<button class="b2" data-a="er" data-id="${g.id}" data-k="${r.id}">Editar</button><button class="b3" data-a="dr" data-id="${g.id}" data-k="${r.id}">Excluir</button></div>`).join("")}</div><div class="ac"><button class="b1" data-a="nr" data-id="${g.id}">+ Nova rodada</button><button class="b2" data-a="eg" data-id="${g.id}">Editar jogo</button><button class="b3" data-a="dg" data-id="${g.id}">Excluir jogo</button></div></div></div>`).join("")||EM}`;
 
@@ -159,7 +199,7 @@ function render(){const p=PG[location.hash.slice(1)]?location.hash.slice(1):"pla
 
 /* exportar / importar (arquivo .json com todos os dados) */
 async function exportar(){
- const data=JSON.stringify({app:"gincanablox",v:1,players:S.players,games:S.games,up:S.up},null,1),filename="gincanablox-"+new Date().toISOString().slice(0,10)+".json";
+ const data=JSON.stringify({app:"gincanablox",v:1,players:S.players,games:S.games,up:S.up,etapas:S.etapas},null,1),filename="gincanablox-"+new Date().toISOString().slice(0,10)+".json";
  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}catch(e){alert("Não foi possível exportar.")}}
 $("#impf").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const d=JSON.parse(r.result),ok=a=>Array.isArray(a)&&a.every(x=>x&&typeof x==="object");
@@ -168,17 +208,21 @@ $("#impf").addEventListener("change",e=>{const f=e.target.files[0];e.target.valu
   const fix=a=>a.map(x=>({...x,id:String(x.id||uid())}));
   S.players=fix(d.players).map(p=>({...p,team:TEAMS[p.team]?p.team:"disco"}));
   S.games=fix(d.games).map(g=>({...g,rounds:(Array.isArray(g.rounds)?g.rounds:[]).map(r=>({...r,id:String(r.id||uid()),places:Array.isArray(r.places)?r.places.slice(0,3).map(String):["","",""]}))}));
-  S.up=fix(d.up);fG="";save();render()}catch(x){alert("Arquivo inválido: use um arquivo exportado pelo Gincanablox.")}};
+  S.up=fix(d.up);S.etapas=fix(Array.isArray(d.etapas)?d.etapas:[]).map(e=>({...e,present:(Array.isArray(e.present)?e.present:[]).map(String),draws:(Array.isArray(e.draws)?e.draws:[]).map(x=>({...x,id:String(x.id||uid()),name:String(x.name||"Jogo"),disco:(x.disco||[]).map(String),lango:(x.lango||[]).map(String)}))}));fG="";save();render()}catch(x){alert("Arquivo inválido: use um arquivo exportado pelo Gincanablox.")}};
  r.readAsText(f)});
 
 /* ações */
 const find=(l,id)=>l.find(x=>x.id===id);
 const A={
  hide:()=>document.body.classList.add("clean"),show:()=>document.body.classList.remove("clean"),exp:exportar,imp:()=>$("#impf").click(),
+ sub:id=>{pSub=id;render()},et:id=>{pEt=+id;render()},ct:copyTeam,c1:copyOne,draw:sortear,
+ pall:id=>{const e=Et(pEt),l=S.players.filter(p=>p.team===id),all=l.every(p=>e.present.includes(p.id));e.present=e.present.filter(x=>!l.some(p=>p.id===x));if(!all)l.forEach(p=>e.present.push(p.id));save();render()},
+ cd:(id,k)=>{const d=E(pEt).draws.find(x=>x.id===id);if(!d)return;const v=d[k].map(pl).filter(Boolean).map(p=>nick(p,cpT)).filter(Boolean);v.length?copy(v.join("\n"),plural(v.length,"nome copiado","nomes copiados")):toast("Ninguém tem esse campo preenchido")},
+ xd:id=>{if(confirm("Excluir este sorteio? Quem estava nele volta a ter prioridade.")){const e=Et(pEt);e.draws=e.draws.filter(x=>x.id!==id);save();render()}},
  np:()=>pModal(),ep:id=>pModal(find(S.players,id)),
  tp:id=>{const p=find(S.players,id);p.team=p.team==="disco"?"lango":"disco";save();render()},
  dp:id=>{if(confirm("Remover este participante? Os pontos dele saem do placar."))
-  {S.players=S.players.filter(p=>p.id!==id);S.games.forEach(g=>g.rounds.forEach(r=>r.places=r.places.map(x=>x===id?"":x)));save();render()}},
+  {S.players=S.players.filter(p=>p.id!==id);S.games.forEach(g=>g.rounds.forEach(r=>r.places=r.places.map(x=>x===id?"":x)));S.etapas.forEach(e=>{e.present=e.present.filter(x=>x!==id);e.draws.forEach(d=>{d.disco=d.disco.filter(x=>x!==id);d.lango=d.lango.filter(x=>x!==id)})});save();render()}},
  ng:()=>gModal(),eg:id=>gModal(find(S.games,id)),
  dg:id=>{if(confirm("Excluir este jogo e todas as rodadas dele?")){S.games=S.games.filter(g=>g.id!==id);if(fG===id)fG="";save();render()}},
  nr:id=>rModal(id),er:(id,k)=>rModal(id,k),
@@ -192,7 +236,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)
 document.addEventListener("change",e=>{const t=e.target;
  if(t.type==="file"&&t.files[0])img(t.files[0],u=>{t.form.dataset.icon=u;t.form.querySelector(".pv").innerHTML=ic({icon:u},72)});
  else if(t.dataset.pl!==undefined)t.parentNode.querySelector(".tb2").innerHTML=badge((pl(t.value)||{}).team);
- else if(t.id==="ft"||t.id==="fg"){t.id==="ft"?fT=t.value:fG=t.value;$("#rk").innerHTML=rk()}});
+ else if(t.id==="ft"||t.id==="fg"){t.id==="ft"?fT=t.value:fG=t.value;$("#rk").innerHTML=rk()}
+ else if(t.id==="cpt")cpT=t.value;
+ else if(t.id==="nPer")nPer=Math.max(1,parseInt(t.value)||3);
+ else if(t.dataset.pr!==undefined)togglePres(t.dataset.pr,t.checked)});
 document.addEventListener("input",e=>{if(e.target.id==="q"){fQ=e.target.value;$("#rk").innerHTML=rk()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")A.show()});
 addEventListener("hashchange",render);render();
