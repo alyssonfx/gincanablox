@@ -27,7 +27,7 @@ h1{font-size:28px}h2{font-size:20px}h3{font-size:15px;margin:10px 0 4px;color:va
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
 .cols section>h2{color:var(--c);display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .cols section>h2 small{color:var(--mu)}
-.pc{border-left:5px solid var(--c)}
+
 .gc{display:flex;gap:16px}.gb{flex:1;min-width:0}.gb p{color:var(--mu)}
 .rl{margin-top:10px}.rd{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--card2);border-radius:8px;padding:8px 12px;margin-bottom:6px}
 .rd button{padding:3px 10px;font-size:13px}
@@ -49,6 +49,11 @@ body.clean #top,body.clean #side{display:none}body.clean #unhide{display:block}
 #main.hm{overflow:hidden;padding:2vh 3vw}
 .home{height:100%;max-width:960px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:3vh}
 .home h1{text-align:center;font-size:clamp(18px,3.2vh,30px)}
+.home-head{display:flex;align-items:center;justify-content:center;position:relative;gap:12px}
+.home-head h1{flex:1}
+.home-actions{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.home-actions button{font-size:13px;padding:7px 12px}
+@media(max-width:600px){.home-head{flex-direction:column}.home-head h1{flex:none}.home-actions{position:static;transform:none}}
 .lead{text-align:center;font-size:clamp(14px,2.4vh,22px);font-weight:700;color:var(--mu)}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:2vw;padding-top:2vh}
 .tp{position:relative;background:var(--card);border-radius:16px;border:4px solid transparent;display:flex;flex-direction:column;align-items:center;padding:4.5vh 1vh 3vh}
@@ -57,7 +62,7 @@ body.clean #top,body.clean #side{display:none}body.clean #unhide{display:block}
 .pts{font-size:clamp(48px,12vh,120px);font-weight:800;line-height:1;margin-top:2vh}.tp .pl{color:var(--mu);font-size:clamp(13px,2vh,18px)}
 .strip{display:flex;flex-wrap:wrap;justify-content:center;gap:1vh 1vw;max-height:20vh;overflow:hidden}
 .chip{background:var(--card);border-radius:10px;padding:6px 14px 6px 6px;display:flex;gap:10px;align-items:center;font-size:14px}
-.pc{position:relative}.cp1{position:absolute;top:12px;right:12px;padding:4px 10px;font-size:13px}
+.pc{position:relative;border-left:5px solid var(--c)}.cp1{position:absolute;top:12px;right:12px;padding:4px 10px;font-size:13px}
 .cols section>h2 button{margin-left:auto;font-size:14px;padding:6px 12px}
 .top2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}.top2 label{color:var(--mu);font-size:14px;display:flex;align-items:center;gap:8px}.top2 select{width:auto}
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.top2 .tabs{margin:0}
@@ -103,7 +108,7 @@ const ic=(o,s=64)=>o.icon?`<img class="ic" style="width:${s}px;height:${s}px" sr
 const ident=(l,a,u)=>a||u?`<div class="id"><small>${l}</small><b>${esc(a||U(u))}</b>${a&&u?`<span>${esc(U(u))}</span>`:""}</div>`:"";
 const fld=(l,n,v="")=>`<label>${l}<input name="${n}" value="${esc(v)}" autocomplete="off"></label>`;
 const teamOpts=sel=>Object.keys(TEAMS).map(k=>`<option value="${k}" ${sel===k?"selected":""}>Time ${TEAMS[k].n}</option>`).join("");
-const EM='<p class="em">Nada por aqui ainda.</p>';
+const em=t=>`<p class="em">${t}</p>`;
 const leadTxt=()=>{const{d,w}=Score.lead(),a=Math.abs(d);return !Score.played().length?"Nenhum jogo pontuado ainda":w?`Time ${TEAMS[w].n} na frente por ${a} ponto${a>1?"s":""}`:"Empate"};
 
 function modal(title,html,ok){
@@ -140,15 +145,63 @@ function rModal(gid,rid){
 
 /* páginas */
 const home=()=>{const{t,w}=Score.lead();
- const panel=k=>`<div class="tp ${w===k?"win":""}" style="--c:${TEAMS[k].c}"><span class="tag">Time</span><div class="nm"><div class="tile">${sym(k,40)}</div><h2>${TEAMS[k].n}</h2></div><div class="pts">${t[k]}</div><div class="pl">pontos</div></div>`;
- return `<div class="home"><h1>Gincanablox</h1><div class="lead">${leadTxt()}</div><div class="teams">${panel("disco")}${panel("lango")}</div><div class="strip">${Score.played().map(g=>{const x=Score.game(g);return `<div class="chip">${ic(g,36)}<div><b>${esc(g.name)}</b><br><b style="color:${TEAMS.disco.c}">${x.disco}</b> x <b style="color:${TEAMS.lango.c}">${x.lango}</b></div></div>`}).join("")}</div></div>`};
+ const panel=k=>`<div class="tp ${w===k?"win":""}" style="--c:${TEAMS[k].c}">${w===k?'<span class="tag">Na frente</span>':""}<div class="nm"><div class="tile">${sym(k,40)}</div><h2>${TEAMS[k].n}</h2></div><div class="pts">${t[k]}</div><div class="pl">pontos</div></div>`;
+ return `<div class="home"><div class="home-head"><h1>Gincanablox</h1><div class="home-actions"><button class="b1" data-a="banner">Baixar placar 16:9</button></div></div><div class="lead">${leadTxt()}</div><div class="teams">${panel("disco")}${panel("lango")}</div><div class="strip">${Score.played().map(g=>{const x=Score.game(g);return `<div class="chip">${ic(g,36)}<div><b>${esc(g.name)}</b><br><b style="color:${TEAMS.disco.c}">${x.disco}</b> x <b style="color:${TEAMS.lango.c}">${x.lango}</b></div></div>`}).join("")}</div></div>`};
+
+
+function exportBanner(){
+ const {t,w,d}=Score.lead(),games=Score.played().length;
+ const c=document.createElement("canvas");c.width=1920;c.height=1080;
+ const x=c.getContext("2d");
+ const round=(ctx,px,py,pw,ph,r)=>{ctx.beginPath();ctx.roundRect(px,py,pw,ph,r)};
+ const fillRound=(px,py,pw,ph,r,color)=>{round(x,px,py,pw,ph,r);x.fillStyle=color;x.fill()};
+ const text=(value,px,py,size,color,weight="700",align="left")=>{
+  x.font=`${weight} ${size}px "Builder Sans",Arial,sans-serif`;
+  x.fillStyle=color;x.textAlign=align;x.textBaseline="middle";x.fillText(value,px,py);
+ };
+ const bg=x.createLinearGradient(0,0,1920,1080);
+ bg.addColorStop(0,"#17191d");bg.addColorStop(1,"#292d33");
+ x.fillStyle=bg;x.fillRect(0,0,1920,1080);
+ x.fillStyle="#ffffff";x.globalAlpha=.035;
+ for(let i=0;i<12;i++){x.beginPath();x.arc(150+i*165,120+(i%3)*390,190,0,Math.PI*2);x.fill()}
+ x.globalAlpha=1;
+ text("GINCANABLOX",150,145,34,"#bdbebe","800");
+ text("PLACAR ATUAL",150,225,72,"#ffffff","800");
+ text(leadTxt(),150,300,30,"#bdbebe","600");
+ const teams=[
+  {key:"disco",name:"DISCO",score:t.disco,color:TEAMS.disco.c,emoji:"💿"},
+  {key:"lango",name:"LANGO",score:t.lango,color:TEAMS.lango.c,emoji:"🦎"}
+ ];
+ teams.forEach((team,i)=>{
+  const px=150+i*830,py=405,pw=760,ph=420;
+  fillRound(px,py,pw,ph,30,"#393b3d");
+  if(w===team.key){x.lineWidth=8;x.strokeStyle=team.color;round(x,px+4,py+4,pw-8,ph-8,28);x.stroke()}
+  fillRound(px+42,py+42,88,88,22,"#2c2e30");
+  text(team.emoji,px+86,py+87,48,"#ffffff","700","center");
+  text("TIME "+team.name,px+158,py+88,42,team.color,"800");
+  text(String(team.score),px+pw/2,py+255,160,"#ffffff","800","center");
+  text("PONTOS",px+pw/2,py+340,26,"#bdbebe","700","center");
+  if(w===team.key){
+   fillRound(px+pw-205,py+48,160,42,21,team.color);
+   text("NA FRENTE",px+pw-125,py+69,18,"#17191d","800","center");
+  }
+ });
+ fillRound(150,890,1620,2,1,"#4a4c4f");
+ text(`${games} ${games===1?"JOGO PONTUADO":"JOGOS PONTUADOS"}`,150,950,24,"#bdbebe","700");
+ text("Gincanablox",1770,950,24,"#bdbebe","700","right");
+ text(new Date().toLocaleDateString("pt-BR"),1770,1000,20,"#777d84","500","right");
+ const a=document.createElement("a");
+ a.download=`gincanablox-placar-${new Date().toISOString().slice(0,10)}.png`;
+ a.href=c.toDataURL("image/png");a.click();
+ toast("Banner 16:9 gerado!");
+}
 
 const sheet=()=>{const l=Score.played(),t=Score.teams();
- return `<div class="ph"><h1>Planilha</h1></div><div class="ldr">${leadTxt()}</div>${l.length?`<table class="tb"><tr><th>Jogo</th>${Object.keys(TEAMS).map(k=>`<th class="n" style="color:${TEAMS[k].c}">${TEAMS[k].n}</th>`).join("")}</tr>${l.map(g=>{const x=Score.game(g);return `<tr><td>${esc(g.name)} <small>(${g.rounds.length} rodada${g.rounds.length>1?"s":""})</small></td><td class="n">${x.disco}</td><td class="n">${x.lango}</td></tr>`}).join("")}<tr class="tot"><td>Total</td><td class="n">${t.disco}</td><td class="n">${t.lango}</td></tr></table>`:EM}`};
+ return `<div class="ph"><h1>Planilha</h1></div><div class="ldr">${leadTxt()}</div>${l.length?`<table class="tb"><tr><th>Jogo</th>${Object.keys(TEAMS).map(k=>`<th class="n" style="color:${TEAMS[k].c}">${TEAMS[k].n}</th>`).join("")}</tr>${l.map(g=>{const x=Score.game(g);return `<tr><td>${esc(g.name)} <small>(${g.rounds.length} rodada${g.rounds.length>1?"s":""})</small></td><td class="n">${x.disco}</td><td class="n">${x.lango}</td></tr>`}).join("")}<tr class="tot"><td>Total</td><td class="n">${t.disco}</td><td class="n">${t.lango}</td></tr></table>`:em("Nenhum jogo com rodada registrada.")}`};
 
 let fT="",fG="",fQ="";
 const rk=()=>{const q=fQ.toLowerCase(),r=Score.players(fG).filter(e=>(!fT||e.p.team===fT)&&(!q||[e.p.dn,e.p.du,e.p.rn,e.p.ru].join(" ").toLowerCase().includes(q)));
- return r.length?`<table class="tb"><tr><th>#</th><th>Jogador</th><th>Time</th><th class="n">1º</th><th class="n">2º</th><th class="n">3º</th><th class="n">Pontos</th></tr>${r.map((e,i)=>`<tr><td>${i+1}</td><td><b>${esc(nm(e.p))}</b> <small>${esc(sub(e.p))}</small></td><td>${badge(e.p.team)}</td><td class="n">${e.c[0]}</td><td class="n">${e.c[1]}</td><td class="n">${e.c[2]}</td><td class="n"><b>${e.pts}</b></td></tr>`).join("")}</table>`:EM};
+ return r.length?`<table class="tb"><tr><th>#</th><th>Jogador</th><th>Time</th><th class="n">1º</th><th class="n">2º</th><th class="n">3º</th><th class="n">Pontos</th></tr>${r.map((e,i)=>`<tr><td>${i+1}</td><td><b>${esc(nm(e.p))}</b> <small>${esc(sub(e.p))}</small></td><td>${badge(e.p.team)}</td><td class="n">${e.c[0]}</td><td class="n">${e.c[1]}</td><td class="n">${e.c[2]}</td><td class="n"><b>${e.pts}</b></td></tr>`).join("")}</table>`:em("Nenhum participante encontrado.")};
 const rank=()=>`<div class="ph"><h1>Ranking de jogadores</h1></div><div class="fl"><input id="q" placeholder="Buscar por nome..." value="${esc(fQ)}"><select id="ft"><option value="">Todos os times</option>${teamOpts(fT)}</select><select id="fg"><option value="">Todos os jogos</option>${S.games.map(g=>`<option value="${g.id}" ${fG===g.id?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div><div id="rk">${rk()}</div>`;
 
 const pcard=p=>`<div class="card pc"><button class="b2 cp1" data-a="c1" data-id="${p.id}" title="Copiar o nome escolhido">Copiar</button>${ident("Discord",p.dn,p.du)}${ident("Roblox",p.rn,p.ru)}<div class="ac"><button class="b2" data-a="ep" data-id="${p.id}">Editar</button><button class="b2" data-a="tp" data-id="${p.id}">Trocar de time</button><button class="b3" data-a="dp" data-id="${p.id}">Remover</button></div></div>`;
@@ -156,7 +209,7 @@ const lista=()=>`<div class="cols">${Object.keys(TEAMS).map(k=>{const l=S.player
 
 /* copiar nomes, presença por etapa e sorteio */
 let pSub="lista",pEt=1,cpT="ru",nPer=3;
-const CPOPT=[["dn","Discord — apelido"],["du","Discord — @username"],["rn","Roblox — display name"],["ru","Roblox — username"]];
+const CPOPT=[["dn","Discord: apelido"],["du","Discord: @username"],["rn","Roblox: display name"],["ru","Roblox: username"]];
 const nick=(p,k)=>{const v=(p[k]||"").trim().replace(/^@/,"");return v?(k==="du"?"@"+v:v):""};
 const plural=(n,a,b)=>n+" "+(n===1?a:b);
 function toast(m){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";document.body.append(t)}t.textContent=m;t.className="on";clearTimeout(t._t);t._t=setTimeout(()=>t.className="",2400)}
@@ -186,10 +239,10 @@ const dia=()=>{const e=E(pEt),pm=plays(e),cnt={};Object.keys(TEAMS).forEach(k=>c
 <h3>Sorteio de quem joga</h3><div class="card"><div class="sorteio"><label>Jogadores por time<input type="number" id="nPer" min="1" value="${nPer}"></label><label>Jogo (opcional)<input id="gNome" list="gl" placeholder="Jogo ${e.draws.length+1}" autocomplete="off"></label><datalist id="gl">${[...S.games,...S.up].map(g=>`<option value="${esc(g.name)}">`).join("")}</datalist><button class="b1" data-a="draw">Sortear</button></div><p class="em">Presentes: Disco ${cnt.disco} · Lango ${cnt.lango}. Quem jogou menos vezes nesta etapa tem prioridade; empates são sorteados. Se um time tiver menos presentes que o pedido, os dois lados jogam com o mesmo número.</p></div>${e.draws.slice().reverse().map(drawCard).join("")}`};
 const parts=()=>`<div class="ph"><h1>Participantes</h1><button class="b1" data-a="np">+ Participante</button></div><div class="top2"><div class="tabs"><button class="${pSub==="lista"?"b1":"b2"}" data-a="sub" data-id="lista">Lista</button><button class="${pSub==="dia"?"b1":"b2"}" data-a="sub" data-id="dia">Presença e sorteio</button></div><label>Copiar:<select id="cpt">${CPOPT.map(([k,l])=>`<option value="${k}" ${cpT===k?"selected":""}>${l}</option>`).join("")}</select></label></div>${pSub==="dia"?dia():lista()}`;
 
-const games=()=>`<div class="ph"><h1>Jogos e rodadas</h1><button class="b1" data-a="ng">+ Jogo</button></div>${S.games.map(g=>`<div class="card gc">${ic(g,72)}<div class="gb"><h2>${esc(g.name)}</h2><p>${esc(g.desc)}</p><div class="rl">${g.rounds.map((r,i)=>`<div class="rd"><b>Rodada ${i+1}</b>${r.places.map((id,j)=>{const p=pl(id);return p?`<span>${j+1}º ${esc(nm(p))} ${badge(p.team)}</span>`:""}).join("")}<button class="b2" data-a="er" data-id="${g.id}" data-k="${r.id}">Editar</button><button class="b3" data-a="dr" data-id="${g.id}" data-k="${r.id}">Excluir</button></div>`).join("")}</div><div class="ac"><button class="b1" data-a="nr" data-id="${g.id}">+ Nova rodada</button><button class="b2" data-a="eg" data-id="${g.id}">Editar jogo</button><button class="b3" data-a="dg" data-id="${g.id}">Excluir jogo</button></div></div></div>`).join("")||EM}`;
+const games=()=>`<div class="ph"><h1>Jogos e rodadas</h1><button class="b1" data-a="ng">+ Jogo</button></div>${S.games.map(g=>`<div class="card gc">${ic(g,72)}<div class="gb"><h2>${esc(g.name)}</h2><p>${esc(g.desc)}</p><div class="rl">${g.rounds.map((r,i)=>`<div class="rd"><b>Rodada ${i+1}</b>${r.places.map((id,j)=>{const p=pl(id);return p?`<span>${j+1}º ${esc(nm(p))} ${badge(p.team)}</span>`:""}).join("")}<button class="b2" data-a="er" data-id="${g.id}" data-k="${r.id}">Editar</button><button class="b3" data-a="dr" data-id="${g.id}" data-k="${r.id}">Excluir</button></div>`).join("")}</div><div class="ac"><button class="b1" data-a="nr" data-id="${g.id}">+ Nova rodada</button><button class="b2" data-a="eg" data-id="${g.id}">Editar jogo</button><button class="b3" data-a="dg" data-id="${g.id}">Excluir jogo</button></div></div></div>`).join("")||em("Nenhum jogo cadastrado.")}`;
 
 const fmt=g=>[g.date&&g.date.split("-").reverse().join("/"),g.time].filter(Boolean).join(" às ");
-const ups=()=>`<div class="ph"><h1>Próximos jogos</h1><button class="b1" data-a="nu">+ Próximo jogo</button></div><div class="grid">${S.up.map(g=>`<div class="card uc">${ic(g,140)}<h2>${esc(g.name)}</h2><p>${esc(g.desc)}</p>${fmt(g)?`<div class="dt">${fmt(g)}</div>`:""}<div class="ac"><button class="b2" data-a="mv" data-id="${g.id}" data-k="-1" title="Mover para antes">◀</button><button class="b2" data-a="mv" data-id="${g.id}" data-k="1" title="Mover para depois">▶</button><button class="b2" data-a="eu" data-id="${g.id}">Editar</button><button class="b3" data-a="xu" data-id="${g.id}">Excluir</button><button class="b1" data-a="pu" data-id="${g.id}">Marcar como jogado</button></div></div>`).join("")}</div>${S.up.length?"":EM}`;
+const ups=()=>`<div class="ph"><h1>Próximos jogos</h1><button class="b1" data-a="nu">+ Próximo jogo</button></div><div class="grid">${S.up.map(g=>`<div class="card uc">${ic(g,140)}<h2>${esc(g.name)}</h2><p>${esc(g.desc)}</p>${fmt(g)?`<div class="dt">${fmt(g)}</div>`:""}<div class="ac"><button class="b2" data-a="mv" data-id="${g.id}" data-k="-1" title="Mover para antes">◀</button><button class="b2" data-a="mv" data-id="${g.id}" data-k="1" title="Mover para depois">▶</button><button class="b2" data-a="eu" data-id="${g.id}">Editar</button><button class="b3" data-a="xu" data-id="${g.id}">Excluir</button><button class="b1" data-a="pu" data-id="${g.id}">Marcar como jogado</button></div></div>`).join("")}</div>${S.up.length?"":em("Nenhum próximo jogo cadastrado.")}`;
 
 const PG={placar:home,planilha:sheet,ranking:rank,participantes:parts,jogos:games,proximos:ups};
 const NAV=[["placar","Placar"],["planilha","Planilha"],["ranking","Ranking"],["participantes","Participantes"],["jogos","Jogos e rodadas"],["proximos","Próximos jogos"]];
@@ -214,7 +267,7 @@ $("#impf").addEventListener("change",e=>{const f=e.target.files[0];e.target.valu
 /* ações */
 const find=(l,id)=>l.find(x=>x.id===id);
 const A={
- hide:()=>document.body.classList.add("clean"),show:()=>document.body.classList.remove("clean"),exp:exportar,imp:()=>$("#impf").click(),
+ hide:()=>document.body.classList.add("clean"),show:()=>document.body.classList.remove("clean"),exp:exportar,imp:()=>$("#impf").click(),banner:exportBanner,
  sub:id=>{pSub=id;render()},et:id=>{pEt=+id;render()},ct:copyTeam,c1:copyOne,draw:sortear,
  pall:id=>{const e=Et(pEt),l=S.players.filter(p=>p.team===id),all=l.every(p=>e.present.includes(p.id));e.present=e.present.filter(x=>!l.some(p=>p.id===x));if(!all)l.forEach(p=>e.present.push(p.id));save();render()},
  cd:(id,k)=>{const d=E(pEt).draws.find(x=>x.id===id);if(!d)return;const v=d[k].map(pl).filter(Boolean).map(p=>nick(p,cpT)).filter(Boolean);v.length?copy(v.join("\n"),plural(v.length,"nome copiado","nomes copiados")):toast("Ninguém tem esse campo preenchido")},
@@ -243,4 +296,5 @@ document.addEventListener("change",e=>{const t=e.target;
 document.addEventListener("input",e=>{if(e.target.id==="q"){fQ=e.target.value;$("#rk").innerHTML=rk()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")A.show()});
 addEventListener("hashchange",render);render();
+
 </script></body></html>
